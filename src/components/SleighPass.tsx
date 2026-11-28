@@ -69,16 +69,18 @@ export function SleighPass() {
   return (
     <div className="night__flight">
       <div className="night__sleigh">
-        <video
-          ref={videoRef}
-          className="night__sleigh-source"
-          src={`${import.meta.env.BASE_URL}media/sleigh-run.mp4`}
-          muted
-          playsInline
-          loop
-          preload="auto"
-        />
-        <canvas ref={canvasRef} className="night__sleigh-canvas" />
+        <div className="night__sleigh-bob">
+          <video
+            ref={videoRef}
+            className="night__sleigh-source"
+            src={`${import.meta.env.BASE_URL}media/sleigh-run.mp4`}
+            muted
+            playsInline
+            loop
+            preload="auto"
+          />
+          <canvas ref={canvasRef} className="night__sleigh-canvas" />
+        </div>
       </div>
     </div>
   )
