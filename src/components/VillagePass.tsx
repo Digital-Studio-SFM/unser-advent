@@ -8,64 +8,50 @@ function screenKeyAlpha(r: number, g: number, b: number) {
   return 1
 }
 
-function backingSize(cssW: number, cssH: number) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  let w = Math.max(2, Math.round(cssW * dpr))
-  let h = Math.max(2, Math.round(cssH * dpr))
-  const maxPixels = 1_400_000
-  if (w * h > maxPixels) {
-    const scale = Math.sqrt(maxPixels / (w * h))
-    w = Math.max(2, Math.round(w * scale))
-    h = Math.max(2, Math.round(h * scale))
-  }
-  return { w, h }
-}
-
 export function VillagePass() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const landRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const video = videoRef.current
     const canvas = canvasRef.current
-    const land = landRef.current
-    if (!video || !canvas || !land) return
+    if (!video || !canvas) return
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
 
     let running = true
     let raf = 0
+    let restarting = false
     const startFrame = document.createElement('canvas')
     const startCtx = startFrame.getContext('2d')
     let startReady = false
-    const fadeSeconds = 0.5
+    const fadeSeconds = 0.7
+    const loopAt = 0.16
 
-    const resize = () => {
-      const rect = land.getBoundingClientRect()
-      const next = backingSize(rect.width, rect.height)
-      if (canvas.width !== next.w || canvas.height !== next.h) {
-        canvas.width = next.w
-        canvas.height = next.h
-        startReady = false
-      }
+    const restart = () => {
+      if (restarting) return
+      restarting = true
+      video.currentTime = loopAt
+    }
+
+    const onSeeked = () => {
+      restarting = false
+      if (video.paused) void video.play().catch(() => undefined)
     }
 
     const draw = () => {
       if (!running) return
       if (video.readyState >= 2 && video.videoWidth > 0 && startCtx) {
-        resize()
-        const w = canvas.width
-        const h = canvas.height
-        const scale = Math.max(w / video.videoWidth, h / video.videoHeight)
-        const dw = video.videoWidth * scale
-        const dh = video.videoHeight * scale
-        const dx = (w - dw) / 2
-        const dy = h - dh
+        const w = video.videoWidth
+        const h = video.videoHeight
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w
+          canvas.height = h
+          startReady = false
+        }
         ctx.imageSmoothingEnabled = true
         ctx.imageSmoothingQuality = 'high'
-        ctx.clearRect(0, 0, w, h)
-        ctx.drawImage(video, dx, dy, dw, dh)
+        ctx.drawImage(video, 0, 0, w, h)
         const frame = ctx.getImageData(0, 0, w, h)
         const data = frame.data
         for (let i = 0; i < data.length; i += 4) {
@@ -82,22 +68,21 @@ export function VillagePass() {
 
         const duration = video.duration
         const time = video.currentTime
-        if (!startReady && time > 0.12 && time < 0.4) {
+        if (!startReady && time > 0.2 && time < 0.55) {
           startFrame.width = w
           startFrame.height = h
-          startCtx.clearRect(0, 0, w, h)
           startCtx.drawImage(canvas, 0, 0)
           startReady = true
         }
-        if (startReady && Number.isFinite(duration) && duration > fadeSeconds) {
+        if (startReady && Number.isFinite(duration) && duration > fadeSeconds && !restarting) {
           const remain = duration - time
-          if (remain < fadeSeconds && remain > 0.03) {
+          if (remain < fadeSeconds && remain > 0.05) {
             ctx.save()
             ctx.globalAlpha = 1 - remain / fadeSeconds
             ctx.drawImage(startFrame, 0, 0)
             ctx.restore()
-          } else if (remain <= 0.03) {
-            video.currentTime = 0.12
+          } else if (remain <= 0.05) {
+            restart()
           }
         }
       }
@@ -107,27 +92,28 @@ export function VillagePass() {
     const onReady = () => {
       void video.play().catch(() => undefined)
     }
-    const observer = new ResizeObserver(resize)
-    observer.observe(land)
     video.addEventListener('loadeddata', onReady)
+    video.addEventListener('seeked', onSeeked)
+    video.addEventListener('ended', restart)
     if (video.readyState >= 2) onReady()
     raf = requestAnimationFrame(draw)
 
     return () => {
       running = false
       cancelAnimationFrame(raf)
-      observer.disconnect()
       video.removeEventListener('loadeddata', onReady)
+      video.removeEventListener('seeked', onSeeked)
+      video.removeEventListener('ended', restart)
       video.pause()
     }
   }, [])
 
   return (
-    <div className="night__land" ref={landRef}>
+    <div className="night__land">
       <video
         ref={videoRef}
         className="night__sleigh-source"
-        src={`${import.meta.env.BASE_URL}media/village.mp4`}
+        src={`${import.meta.env.BASE_URL}media/village.mp4?v=4`}
         muted
         playsInline
         preload="auto"
