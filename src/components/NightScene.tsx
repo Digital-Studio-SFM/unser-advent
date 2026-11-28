@@ -1,13 +1,14 @@
 import { SleighPass } from './SleighPass'
 
 const GROUND = 400
+const BASE = 220
 
 const FIR =
-  'M50 0 L66 34 L54 34 L80 68 L64 68 L96 106 L74 106 L114 150 L58 150 L58 174 L42 174 L42 150 L-8 150 L26 106 L10 106 L36 68 L20 68 L34 34 L22 34 Z'
+  'M54 2 L63 18 L50 24 L72 40 L52 46 L82 64 L52 70 L94 92 L52 98 L106 122 L54 128 L118 156 L60 156 L60 176 L44 176 L44 156 L-6 156 L16 128 L10 122 L24 98 L16 92 L30 70 L22 64 L32 46 L24 40 L36 24 L34 18 Z'
 
-function Fir({ x, s, delay }: { x: number; s: number; delay: string }) {
+function Fir({ x, y, s, delay }: { x: number; y: number; s: number; delay: string }) {
   return (
-    <g transform={`translate(${x} ${GROUND - 172 * s}) scale(${s})`}>
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
       <g className="night__tree" style={{ animationDelay: delay }}>
         <path d={FIR} />
       </g>
@@ -30,6 +31,7 @@ function Lamp(props: {
       y={props.y}
       width={props.w}
       height={props.h}
+      rx={1}
       style={{ animationDuration: props.duration, animationDelay: props.delay }}
     />
   )
@@ -38,103 +40,100 @@ function Lamp(props: {
 function Smoke({ x, y }: { x: number; y: number }) {
   return (
     <g className="night__smoke" transform={`translate(${x} ${y})`}>
-      <circle r="4" style={{ animationDelay: '0s' }} />
-      <circle r="6.5" style={{ animationDelay: '-3.4s' }} />
+      <circle r="3.5" style={{ animationDelay: '0s' }} />
+      <circle r="5.5" style={{ animationDelay: '-3.2s' }} />
     </g>
   )
 }
 
-function Cottage({ delay }: { delay: string }) {
+function Cluster({ delay }: { delay: string }) {
+  const later = (seconds: number) => `calc(${delay} - ${seconds}s)`
   return (
     <g>
-      <Lamp x={26} y={86} w={16} h={18} duration="12s" delay={delay} />
-      <Lamp x={56} y={86} w={16} h={18} duration="17s" delay={`calc(${delay} - 6s)`} />
-      <Lamp x={108} y={86} w={16} h={18} duration="14s" delay={`calc(${delay} - 9s)`} />
-      <Lamp x={64} y={122} w={18} h={36} duration="19s" delay={`calc(${delay} - 3s)`} />
-      <path className="night__snow" d="M6 70 L78 8 L150 70 L142 76 L78 18 L14 76 Z" />
+      <Fir x={-8} y={BASE - 176 * 1.12} s={1.12} delay={delay} />
+      <Fir x={168} y={BASE - 176 * 0.62} s={0.62} delay={later(1.6)} />
+      <Fir x={268} y={BASE - 176 * 0.84} s={0.84} delay={later(2.4)} />
+
+      <Lamp x={58} y={150} w={7} h={16} duration="13s" delay={delay} />
+      <Lamp x={78} y={150} w={7} h={16} duration="17s" delay={later(5)} />
+      <Lamp x={92} y={186} w={12} h={34} duration="19s" delay={later(2)} />
+      <Lamp x={186} y={158} w={7} h={15} duration="12s" delay={later(4)} />
+      <Lamp x={286} y={158} w={7} h={15} duration="16s" delay={later(8)} />
+      <Lamp x={228} y={184} w={14} h={36} duration="21s" delay={later(3)} />
+      <circle className="night__lamp" cx="236" cy="108" r="5.5" style={{ animationDuration: '9s', animationDelay: later(6) }} />
+      <Lamp x={348} y={146} w={7} h={16} duration="14s" delay={later(1)} />
+      <Lamp x={368} y={146} w={7} h={16} duration="11s" delay={later(7)} />
+      <Lamp x={430} y={146} w={7} h={16} duration="15s" delay={later(4)} />
+      <Lamp x={450} y={146} w={7} h={16} duration="18s" delay={later(9)} />
+      <Lamp x={392} y={184} w={14} h={36} duration="20s" delay={later(2)} />
+      <Lamp x={520} y={156} w={7} h={14} duration="13s" delay={later(6)} />
+      <Lamp x={542} y={156} w={7} h={14} duration="16s" delay={later(3)} />
+      <Lamp x={586} y={156} w={7} h={14} duration="12s" delay={later(8)} />
+      <Lamp x={548} y={188} w={12} h={32} duration="18s" delay={later(1)} />
+      <Lamp x={650} y={162} w={7} h={14} duration="15s" delay={later(5)} />
+      <Lamp x={674} y={162} w={7} h={14} duration="11s" delay={later(9)} />
+      <Lamp x={720} y={162} w={7} h={14} duration="17s" delay={later(2)} />
+      <Lamp x={688} y={190} w={12} h={30} duration="19s" delay={later(7)} />
+
       <g className="night__ink">
         <path
           fillRule="evenodd"
-          d="M10 74 L78 12 L146 74 L146 168 L10 168 Z M26 86 h16 v18 h-16 Z M56 86 h16 v18 h-16 Z M108 86 h16 v18 h-16 Z M64 122 h18 v46 h-18 Z"
+          d="M28 136 L96 58 L168 132 L168 220 L28 220 Z
+             M58 150 h7 v16 h-7 Z M78 150 h7 v16 h-7 Z M92 186 h12 v34 h-12 Z"
         />
-        <path d="M112 38 h18 v30 h-18 Z" />
-      </g>
-      <Smoke x={121} y={34} />
-    </g>
-  )
-}
-
-function Gable({ delay }: { delay: string }) {
-  return (
-    <g>
-      <Lamp x={18} y={70} w={13} h={15} duration="11s" delay={delay} />
-      <Lamp x={46} y={70} w={13} h={15} duration="15s" delay={`calc(${delay} - 4s)`} />
-      <Lamp x={18} y={98} w={13} h={15} duration="13s" delay={`calc(${delay} - 7s)`} />
-      <Lamp x={46} y={98} w={13} h={15} duration="18s" delay={`calc(${delay} - 2s)`} />
-      <path className="night__snow" d="M4 56 L48 6 L92 56 L84 62 L48 16 L12 62 Z" />
-      <g className="night__ink">
+        <path d="M124 92 h14 v28 h-14 Z" />
         <path
           fillRule="evenodd"
-          d="M8 60 L48 10 L88 60 L88 156 L8 156 Z M18 70 h13 v15 h-13 Z M46 70 h13 v15 h-13 Z M18 98 h13 v15 h-13 Z M46 98 h13 v15 h-13 Z"
+          d="M132 146 L236 64 L332 142 L332 220 L132 220 Z
+             M186 158 h7 v15 h-7 Z M286 158 h7 v15 h-7 Z
+             M228 184 h14 v36 h-14 Z
+             M236 108 m-5.5 0 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0"
         />
-        <path d="M62 24 h14 v26 h-14 Z" />
-      </g>
-      <Smoke x={69} y={20} />
-    </g>
-  )
-}
-
-function Church({ delay }: { delay: string }) {
-  return (
-    <g>
-      <Lamp x={22} y={108} w={14} h={16} duration="16s" delay={delay} />
-      <Lamp x={128} y={108} w={14} h={16} duration="12s" delay={`calc(${delay} - 5s)`} />
-      <Lamp x={78} y={128} w={16} h={34} duration="20s" delay={`calc(${delay} - 2s)`} />
-      <circle
-        className="night__lamp"
-        cx="86"
-        cy="78"
-        r="7"
-        style={{ animationDuration: '9s', animationDelay: `calc(${delay} - 4s)` }}
-      />
-      <path className="night__snow" d="M4 92 L86 32 L168 92 L158 98 L86 44 L14 98 Z" />
-      <path className="night__snow" d="M74 40 L86 4 L98 40 L92 42 L86 14 L80 42 Z" />
-      <g className="night__ink">
+        <path d="M220 64 L220 14 L236 -16 L252 14 L252 64 Z" />
+        <path d="M230 -28 h12 v16 h14 v9 h-14 v14 h-12 v-14 h-14 v-9 h14 Z" />
+        <path d="M292 96 h14 v26 h-14 Z" />
         <path
           fillRule="evenodd"
-          d="M8 98 L86 36 L164 98 L164 188 L8 188 Z M22 108 h14 v16 h-14 Z M128 108 h14 v16 h-14 Z M78 128 h16 v60 h-16 Z M86 78 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0"
+          d="M286 132 L392 42 L512 128 L512 220 L286 220 Z
+             M348 146 h7 v16 h-7 Z M368 146 h7 v16 h-7 Z
+             M430 146 h7 v16 h-7 Z M450 146 h7 v16 h-7 Z
+             M392 184 h14 v36 h-14 Z"
         />
-        <path d="M74 48 L74 8 L86 -22 L98 8 L98 48 Z" />
-        <path d="M82 -34 h8 v14 h14 v8 h-14 v14 h-8 v-14 h-14 v-8 h14 Z" />
-        <path d="M138 70 h16 v24 h-16 Z" />
+        <path d="M352 96 L372 72 L392 96 Z" />
+        <path d="M448 78 h16 v34 h-16 Z" />
+        <path
+          fillRule="evenodd"
+          d="M470 140 L548 74 L640 136 L640 220 L470 220 Z
+             M520 156 h7 v14 h-7 Z M542 156 h7 v14 h-7 Z M586 156 h7 v14 h-7 Z
+             M548 188 h12 v32 h-12 Z"
+        />
+        <path d="M590 98 h14 v30 h-14 Z" />
+        <path
+          fillRule="evenodd"
+          d="M600 150 L692 86 L778 148 L778 220 L600 220 Z
+             M650 162 h7 v14 h-7 Z M674 162 h7 v14 h-7 Z M720 162 h7 v14 h-7 Z
+             M688 190 h12 v30 h-12 Z"
+        />
       </g>
-      <Smoke x={146} y={66} />
+
+      <path className="night__snow" d="M112 78 L158 122 L146 132 L100 88 Z" />
+      <path className="night__snow" d="M168 108 L214 78 L228 90 L184 124 Z" />
+      <path className="night__snow" d="M260 92 L318 136 L304 148 L246 104 Z" />
+      <path className="night__snow" d="M424 72 L496 124 L482 136 L410 84 Z" />
+      <path className="night__snow" d="M568 98 L622 132 L608 144 L554 110 Z" />
+      <path className="night__snow" d="M712 112 L760 146 L746 156 L698 122 Z" />
+
+      <Smoke x={131} y={88} />
+      <Smoke x={299} y={92} />
+      <Smoke x={456} y={74} />
+      <Smoke x={597} y={94} />
+
+      <Fir x={488} y={BASE - 176 * 1.2} s={1.2} delay={later(0.8)} />
+      <Fir x={630} y={BASE - 176 * 1.02} s={1.02} delay={later(2.1)} />
+      <Fir x={735} y={BASE - 176 * 0.7} s={0.7} delay={later(3.3)} />
     </g>
   )
 }
-
-const VILLAGE: Array<
-  | { kind: 'fir'; x: number; s: number; delay: string; front?: boolean }
-  | { kind: 'cottage' | 'gable' | 'church'; x: number; delay: string }
-> = [
-  { kind: 'fir', x: -20, s: 1.15, delay: '0s' },
-  { kind: 'cottage', x: 30, delay: '0s' },
-  { kind: 'fir', x: 145, s: 0.7, delay: '-1.4s', front: true },
-  { kind: 'gable', x: 175, delay: '5s' },
-  { kind: 'fir', x: 250, s: 1.05, delay: '-2.2s' },
-  { kind: 'cottage', x: 320, delay: '11s' },
-  { kind: 'church', x: 455, delay: '3s' },
-  { kind: 'fir', x: 610, s: 1.28, delay: '-0.6s', front: true },
-  { kind: 'gable', x: 700, delay: '8s' },
-  { kind: 'fir', x: 775, s: 0.78, delay: '-3.1s' },
-  { kind: 'cottage', x: 830, delay: '14s' },
-  { kind: 'fir', x: 960, s: 1.18, delay: '-1.8s', front: true },
-  { kind: 'gable', x: 1055, delay: '2s' },
-  { kind: 'cottage', x: 1145, delay: '9s' },
-  { kind: 'fir', x: 1275, s: 0.85, delay: '-2.7s' },
-  { kind: 'fir', x: 1360, s: 1.22, delay: '-0.4s', front: true },
-  { kind: 'gable', x: 1455, delay: '6s' },
-]
 
 export function NightScene() {
   return (
@@ -144,47 +143,27 @@ export function NightScene() {
         <span className="night__moon-halo" />
         <span className="night__moon-disc" />
       </div>
-
       <SleighPass />
     </div>
   )
 }
 
 export function NightLand() {
-  const back = VILLAGE.filter((item) => item.kind === 'fir' && !item.front)
-  const houses = VILLAGE.filter((item) => item.kind !== 'fir')
-  const front = VILLAGE.filter((item) => item.kind === 'fir' && item.front)
-
   return (
-    <svg className="night__land" viewBox="0 40 1600 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M0 300 C 180 250, 340 340, 520 286 C 700 232, 860 350, 1060 280 C 1240 220, 1420 330, 1600 270 L1600 420 L0 420 Z" className="night__ground" />
-
-      {back.map((tree) =>
-        tree.kind === 'fir' ? <Fir key={tree.x} x={tree.x} s={tree.s} delay={tree.delay} /> : null,
-      )}
-      {houses.map((house) => {
-        const y = house.kind === 'church' ? GROUND - 188 : house.kind === 'gable' ? GROUND - 156 : GROUND - 168
-        const body =
-          house.kind === 'church' ? (
-            <Church delay={house.delay} />
-          ) : house.kind === 'gable' ? (
-            <Gable delay={house.delay} />
-          ) : (
-            <Cottage delay={house.delay} />
-          )
-        return (
-          <g key={house.x} transform={`translate(${house.x} ${y})`}>
-            {body}
-          </g>
-        )
-      })}
-      {front.map((tree) =>
-        tree.kind === 'fir' ? <Fir key={tree.x} x={tree.x} s={tree.s} delay={tree.delay} /> : null,
-      )}
-
+    <svg className="night__land" viewBox="0 30 1600 390" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path
+        d="M0 280 C 200 230, 380 340, 560 270 C 760 200, 980 350, 1200 260 C 1380 210, 1500 320, 1600 250 L1600 420 L0 420 Z"
+        className="night__ground"
+      />
+      <g transform={`translate(0 ${GROUND - BASE})`}>
+        <Cluster delay="0s" />
+      </g>
+      <g transform={`translate(800 ${GROUND - BASE})`}>
+        <Cluster delay="7s" />
+      </g>
       <path
         className="night__snowbank"
-        d="M0 404 C 90 388, 180 400, 280 390 C 400 378, 500 402, 620 388 C 760 372, 880 404, 1020 388 C 1160 372, 1280 402, 1420 388 C 1500 380, 1560 398, 1600 392 L1600 420 L0 420 Z"
+        d="M0 388 C 40 360, 90 382, 140 352 C 190 328, 240 376, 300 348 C 360 322, 420 378, 490 346 C 560 318, 620 376, 700 344 C 780 316, 840 374, 920 342 C 1000 314, 1060 376, 1140 344 C 1220 316, 1280 378, 1360 346 C 1440 320, 1500 376, 1560 350 C 1580 342, 1590 370, 1600 358 L1600 420 L0 420 Z"
       />
     </svg>
   )
