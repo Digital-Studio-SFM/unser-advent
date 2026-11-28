@@ -535,9 +535,9 @@ button {
 .night__land {
   display: block;
   width: 100vw;
-  height: clamp(200px, 28vh, 320px);
+  height: clamp(230px, 36vh, 400px);
   margin-left: calc(50% - 50vw);
-  margin-top: -6.5rem;
+  margin-top: -7.5rem;
   margin-bottom: -3rem;
   position: relative;
   z-index: 0;
@@ -545,26 +545,26 @@ button {
 }
 
 .night__tree {
-  fill: #05070f;
-  stroke: rgba(255, 255, 255, 0.82);
-  stroke-width: 2.4;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
+  fill: #070b14;
+  stroke: none;
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  animation: tree-sway 6.5s ease-in-out infinite;
+  animation: tree-sway 7.5s ease-in-out infinite;
 }
 
 .night__ink {
-  fill: #05070f;
-  stroke: rgba(255, 255, 255, 0.82);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  paint-order: stroke fill;
+  fill: #070b14;
+  stroke: none;
 }
 
 .night__ground {
   fill: #10192f;
+}
+
+.night__snow,
+.night__snowbank {
+  fill: #f4efe4;
+  stroke: none;
 }
 
 .night__ground-line {
