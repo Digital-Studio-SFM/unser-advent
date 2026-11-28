@@ -21,13 +21,41 @@ export function VillagePass() {
 
     let running = true
     let raf = 0
+    let direction = 1
+    let clock = 0.12
+    let last = performance.now()
+    let seekPending = false
+    video.loop = false
+    video.pause()
 
-    const draw = () => {
+    const onSeeked = () => {
+      seekPending = false
+    }
+    video.addEventListener('seeked', onSeeked)
+
+    const draw = (now: number) => {
       if (!running) return
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        const end = Math.max(0.2, video.duration - 0.12)
+        clock += direction * dt
+        if (clock >= end) {
+          clock = end
+          direction = -1
+        } else if (clock <= 0.12) {
+          clock = 0.12
+          direction = 1
+        }
+        if (!seekPending && Math.abs(video.currentTime - clock) > 0.034) {
+          seekPending = true
+          video.currentTime = clock
+        }
+      }
       if (video.readyState >= 2 && video.videoWidth > 0) {
         const w = video.videoWidth
         const h = video.videoHeight
-        const cropTop = Math.floor(h * 0.4)
+        const cropTop = Math.floor(h * 0.32)
         const ch = h - cropTop
         if (canvas.width !== w || canvas.height !== ch) {
           canvas.width = w
@@ -51,17 +79,12 @@ export function VillagePass() {
       raf = requestAnimationFrame(draw)
     }
 
-    const onReady = () => {
-      void video.play().catch(() => undefined)
-    }
-    video.addEventListener('loadeddata', onReady)
-    if (video.readyState >= 2) onReady()
     raf = requestAnimationFrame(draw)
 
     return () => {
       running = false
       cancelAnimationFrame(raf)
-      video.removeEventListener('loadeddata', onReady)
+      video.removeEventListener('seeked', onSeeked)
       video.pause()
     }
   }, [])
@@ -74,7 +97,6 @@ export function VillagePass() {
         src={`${import.meta.env.BASE_URL}media/village.mp4`}
         muted
         playsInline
-        loop
         preload="auto"
       />
       <canvas ref={canvasRef} className="night__village-canvas" />

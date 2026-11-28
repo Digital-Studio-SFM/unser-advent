@@ -559,7 +559,7 @@ button {
 
 .night__flight {
   position: absolute;
-  top: 1.5vh;
+  top: 0;
   left: 0;
   width: 100%;
   height: 0;
@@ -568,17 +568,16 @@ button {
 }
 
 .night__sleigh {
-  width: min(58vw, 460px);
+  width: min(46vw, 380px);
   position: absolute;
   left: 0;
   top: 0;
-  animation: sleigh-pass 11s linear infinite;
-  animation-delay: -4s;
+  animation: sleigh-pass 14s linear infinite;
+  animation-delay: -3s;
   will-change: transform;
 }
 
 .night__sleigh-bob {
-  animation: sleigh-bob 7.6s linear infinite;
   will-change: transform;
 }
 
@@ -600,22 +599,20 @@ button {
 .night__land {
   display: block;
   width: 100vw;
-  height: clamp(210px, 34vh, 380px);
+  height: auto;
   margin-left: calc(50% - 50vw);
-  margin-top: -8rem;
-  margin-bottom: -2.5rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0;
   position: relative;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .night__village-canvas {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
+  height: auto;
   background: transparent;
 }
 
@@ -1028,64 +1025,55 @@ button {
 
 @keyframes sleigh-pass {
   0% {
-    transform: translate3d(-108%, 0, 0);
-  }
-  100% {
-    transform: translate3d(100vw, 0, 0);
-  }
-}
-
-@keyframes sleigh-bob {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(5.5deg);
+    transform: translate3d(calc(0vw - 108%), 190px, 0) rotate(8deg);
   }
   6.25% {
-    transform: translate3d(0, 30px, 0) rotate(5.08deg);
+    transform: translate3d(calc(6.25vw - 101.25%), 317px, 0) rotate(5.66deg);
   }
   12.5% {
-    transform: translate3d(0, 55px, 0) rotate(3.89deg);
+    transform: translate3d(calc(12.5vw - 94.5%), 370px, 0) rotate(0deg);
   }
   18.75% {
-    transform: translate3d(0, 72px, 0) rotate(2.1deg);
+    transform: translate3d(calc(18.75vw - 87.75%), 317px, 0) rotate(-5.66deg);
   }
   25% {
-    transform: translate3d(0, 78px, 0) rotate(0deg);
+    transform: translate3d(calc(25vw - 81%), 190px, 0) rotate(-8deg);
   }
   31.25% {
-    transform: translate3d(0, 72px, 0) rotate(-2.1deg);
+    transform: translate3d(calc(31.25vw - 74.25%), 63px, 0) rotate(-5.66deg);
   }
   37.5% {
-    transform: translate3d(0, 55px, 0) rotate(-3.89deg);
+    transform: translate3d(calc(37.5vw - 67.5%), 10px, 0) rotate(0deg);
   }
   43.75% {
-    transform: translate3d(0, 30px, 0) rotate(-5.08deg);
+    transform: translate3d(calc(43.75vw - 60.75%), 63px, 0) rotate(5.66deg);
   }
   50% {
-    transform: translate3d(0, 0, 0) rotate(-5.5deg);
+    transform: translate3d(calc(50vw - 54%), 190px, 0) rotate(8deg);
   }
   56.25% {
-    transform: translate3d(0, -30px, 0) rotate(-5.08deg);
+    transform: translate3d(calc(56.25vw - 47.25%), 317px, 0) rotate(5.66deg);
   }
   62.5% {
-    transform: translate3d(0, -55px, 0) rotate(-3.89deg);
+    transform: translate3d(calc(62.5vw - 40.5%), 370px, 0) rotate(0deg);
   }
   68.75% {
-    transform: translate3d(0, -72px, 0) rotate(-2.1deg);
+    transform: translate3d(calc(68.75vw - 33.75%), 317px, 0) rotate(-5.66deg);
   }
   75% {
-    transform: translate3d(0, -78px, 0) rotate(0deg);
+    transform: translate3d(calc(75vw - 27%), 190px, 0) rotate(-8deg);
   }
   81.25% {
-    transform: translate3d(0, -72px, 0) rotate(2.1deg);
+    transform: translate3d(calc(81.25vw - 20.25%), 63px, 0) rotate(-5.66deg);
   }
   87.5% {
-    transform: translate3d(0, -55px, 0) rotate(3.89deg);
+    transform: translate3d(calc(87.5vw - 13.5%), 10px, 0) rotate(0deg);
   }
   93.75% {
-    transform: translate3d(0, -30px, 0) rotate(5.08deg);
+    transform: translate3d(calc(93.75vw - 6.75%), 63px, 0) rotate(5.66deg);
   }
   100% {
-    transform: translate3d(0, 0, 0) rotate(5.5deg);
+    transform: translate3d(calc(100vw - 0%), 190px, 0) rotate(8deg);
   }
 }
 
