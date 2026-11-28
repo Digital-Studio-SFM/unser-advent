@@ -8,61 +8,65 @@ function screenKeyAlpha(r: number, g: number, b: number) {
   return 1
 }
 
+function backingSize(cssW: number, cssH: number) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  let w = Math.max(2, Math.round(cssW * dpr))
+  let h = Math.max(2, Math.round(cssH * dpr))
+  const maxPixels = 1_400_000
+  if (w * h > maxPixels) {
+    const scale = Math.sqrt(maxPixels / (w * h))
+    w = Math.max(2, Math.round(w * scale))
+    h = Math.max(2, Math.round(h * scale))
+  }
+  return { w, h }
+}
+
 export function VillagePass() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const landRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const video = videoRef.current
     const canvas = canvasRef.current
-    if (!video || !canvas) return
+    const land = landRef.current
+    if (!video || !canvas || !land) return
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
 
     let running = true
     let raf = 0
-    let direction = 1
-    let clock = 0.12
-    let last = performance.now()
-    let seekPending = false
-    video.loop = false
-    video.pause()
+    const startFrame = document.createElement('canvas')
+    const startCtx = startFrame.getContext('2d')
+    let startReady = false
+    const fadeSeconds = 0.5
 
-    const onSeeked = () => {
-      seekPending = false
-    }
-    video.addEventListener('seeked', onSeeked)
-
-    const draw = (now: number) => {
-      if (!running) return
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        const end = Math.max(0.2, video.duration - 0.12)
-        clock += direction * dt
-        if (clock >= end) {
-          clock = end
-          direction = -1
-        } else if (clock <= 0.12) {
-          clock = 0.12
-          direction = 1
-        }
-        if (!seekPending && Math.abs(video.currentTime - clock) > 0.034) {
-          seekPending = true
-          video.currentTime = clock
-        }
+    const resize = () => {
+      const rect = land.getBoundingClientRect()
+      const next = backingSize(rect.width, rect.height)
+      if (canvas.width !== next.w || canvas.height !== next.h) {
+        canvas.width = next.w
+        canvas.height = next.h
+        startReady = false
       }
-      if (video.readyState >= 2 && video.videoWidth > 0) {
-        const w = video.videoWidth
-        const h = video.videoHeight
-        const cropTop = Math.floor(h * 0.32)
-        const ch = h - cropTop
-        if (canvas.width !== w || canvas.height !== ch) {
-          canvas.width = w
-          canvas.height = ch
-        }
-        ctx.drawImage(video, 0, cropTop, w, ch, 0, 0, w, ch)
-        const frame = ctx.getImageData(0, 0, w, ch)
+    }
+
+    const draw = () => {
+      if (!running) return
+      if (video.readyState >= 2 && video.videoWidth > 0 && startCtx) {
+        resize()
+        const w = canvas.width
+        const h = canvas.height
+        const scale = Math.max(w / video.videoWidth, h / video.videoHeight)
+        const dw = video.videoWidth * scale
+        const dh = video.videoHeight * scale
+        const dx = (w - dw) / 2
+        const dy = h - dh
+        ctx.imageSmoothingEnabled = true
+        ctx.imageSmoothingQuality = 'high'
+        ctx.clearRect(0, 0, w, h)
+        ctx.drawImage(video, dx, dy, dw, dh)
+        const frame = ctx.getImageData(0, 0, w, h)
         const data = frame.data
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i]
@@ -75,22 +79,51 @@ export function VillagePass() {
           }
         }
         ctx.putImageData(frame, 0, 0)
+
+        const duration = video.duration
+        const time = video.currentTime
+        if (!startReady && time > 0.12 && time < 0.4) {
+          startFrame.width = w
+          startFrame.height = h
+          startCtx.clearRect(0, 0, w, h)
+          startCtx.drawImage(canvas, 0, 0)
+          startReady = true
+        }
+        if (startReady && Number.isFinite(duration) && duration > fadeSeconds) {
+          const remain = duration - time
+          if (remain < fadeSeconds && remain > 0.03) {
+            ctx.save()
+            ctx.globalAlpha = 1 - remain / fadeSeconds
+            ctx.drawImage(startFrame, 0, 0)
+            ctx.restore()
+          } else if (remain <= 0.03) {
+            video.currentTime = 0.12
+          }
+        }
       }
       raf = requestAnimationFrame(draw)
     }
 
+    const onReady = () => {
+      void video.play().catch(() => undefined)
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(land)
+    video.addEventListener('loadeddata', onReady)
+    if (video.readyState >= 2) onReady()
     raf = requestAnimationFrame(draw)
 
     return () => {
       running = false
       cancelAnimationFrame(raf)
-      video.removeEventListener('seeked', onSeeked)
+      observer.disconnect()
+      video.removeEventListener('loadeddata', onReady)
       video.pause()
     }
   }, [])
 
   return (
-    <div className="night__land">
+    <div className="night__land" ref={landRef}>
       <video
         ref={videoRef}
         className="night__sleigh-source"
