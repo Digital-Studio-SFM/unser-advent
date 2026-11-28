@@ -512,6 +512,24 @@ button {
   animation-iteration-count: infinite;
 }
 
+.sleigh-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sleigh-layer__source {
+  position: absolute;
+  width: 160px;
+  height: 90px;
+  left: 0;
+  top: 0;
+  opacity: 0.02;
+  pointer-events: none;
+}
+
 .night__flight {
   position: absolute;
   top: 0;
@@ -530,6 +548,16 @@ button {
   transform-origin: center center;
   visibility: hidden;
   will-change: transform;
+}
+
+@media (max-width: 720px) {
+  .sleigh-layer {
+    z-index: 7;
+  }
+
+  .night__sleigh {
+    width: min(62vw, 240px);
+  }
 }
 
 .night__sleigh-bob {

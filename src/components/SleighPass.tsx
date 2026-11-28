@@ -20,13 +20,14 @@ type Pass = {
 }
 
 function planPass(): Pass {
+  const phone = window.innerWidth < 720
   return {
-    baseY: 28 + Math.random() * 84,
-    amp: 22 + Math.random() * 18,
+    baseY: phone ? 72 + Math.random() * 36 : 28 + Math.random() * 84,
+    amp: phone ? 12 + Math.random() * 10 : 22 + Math.random() * 18,
     wave: Math.random() * Math.PI * 2,
     duration: 15000 + Math.random() * 4000,
-    far: 0.74 + Math.random() * 0.06,
-    near: 1.05 + Math.random() * 0.1,
+    far: phone ? 0.9 : 0.74 + Math.random() * 0.06,
+    near: phone ? 1.05 : 1.05 + Math.random() * 0.1,
   }
 }
 
@@ -107,34 +108,42 @@ export function SleighPass() {
       raf = requestAnimationFrame(draw)
     }
 
-    const onReady = () => {
+    const kick = () => {
+      video.muted = true
+      video.defaultMuted = true
+      video.playsInline = true
       void video.play().catch(() => undefined)
     }
-    video.addEventListener('loadeddata', onReady)
-    if (video.readyState >= 2) onReady()
+    video.addEventListener('loadeddata', kick)
+    video.addEventListener('canplay', kick)
+    window.addEventListener('pointerdown', kick)
+    if (video.readyState >= 2) kick()
     raf = requestAnimationFrame(draw)
 
     return () => {
       running = false
       cancelAnimationFrame(raf)
-      video.removeEventListener('loadeddata', onReady)
+      video.removeEventListener('loadeddata', kick)
+      video.removeEventListener('canplay', kick)
+      window.removeEventListener('pointerdown', kick)
       video.pause()
     }
   }, [])
 
   return (
-    <div className="night__flight">
-      <div className="night__sleigh" ref={sleighRef}>
-        <div className="night__sleigh-bob">
-          <video
-            ref={videoRef}
-            className="night__sleigh-source"
-            src={`${import.meta.env.BASE_URL}media/sleigh-run.mp4`}
-            muted
-            playsInline
-            loop
-            preload="auto"
-          />
+    <div className="sleigh-layer" aria-hidden="true">
+      <video
+        ref={videoRef}
+        className="sleigh-layer__source"
+        src={`${import.meta.env.BASE_URL}media/sleigh-run.mp4`}
+        muted
+        autoPlay
+        playsInline
+        loop
+        preload="auto"
+      />
+      <div className="night__flight">
+        <div className="night__sleigh" ref={sleighRef}>
           <canvas ref={canvasRef} className="night__sleigh-canvas" />
         </div>
       </div>

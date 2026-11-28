@@ -1,4 +1,3 @@
-import { SleighPass } from './SleighPass'
 import { VillagePass } from './VillagePass'
 
 const STARS = Array.from({ length: 56 }, (_, i) => {
@@ -37,7 +36,6 @@ export function NightScene() {
         <span className="night__moon-halo" />
         <span className="night__moon-disc" />
       </div>
-      <SleighPass />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { DayQuip } from './components/DayQuip'
 import { DoorModal } from './components/DoorModal'
 import { Home } from './components/Home'
 import { NightLand, NightScene } from './components/NightScene'
+import { SleighPass } from './components/SleighPass'
 import { Snow } from './components/Snow'
 import { getDoor, getDoors } from './data/calendars'
 import { getPerson, isPersonId, type PersonId } from './data/people'
@@ -50,6 +51,7 @@ export default function App() {
   return (
     <>
       <NightScene />
+      <SleighPass />
       <Snow />
       {person ? (
         <CalendarPage
