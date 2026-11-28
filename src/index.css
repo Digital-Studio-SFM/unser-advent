@@ -499,51 +499,37 @@ button {
 
 .night__flight {
   position: absolute;
-  top: 18vh;
+  top: 2vh;
   left: 0;
   width: 100%;
-  height: 110px;
+  height: 0;
   overflow: visible;
   z-index: 3;
 }
 
 .night__sleigh {
-  width: min(56vw, 460px);
-  height: auto;
+  width: min(58vw, 460px);
   position: absolute;
+  left: 0;
   top: 0;
-  animation: sleigh-pass 36s linear infinite;
+  animation: sleigh-pass 32s linear infinite;
   animation-delay: -16s;
   will-change: transform;
 }
 
-.night__rim {
-  fill: rgba(255, 255, 255, 0.92);
-  stroke: rgba(255, 255, 255, 0.92);
-  stroke-width: 5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.night__sleigh-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.night__rim .night__cut-line {
-  fill: none;
-}
-
-.night__body .night__cut {
-  fill: #05070f;
-  stroke: none;
-}
-
-.night__body .night__cut-line {
-  fill: none;
-  stroke: #05070f;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.night__body .night__cut-line--thin {
-  stroke-width: 2;
+.night__sleigh-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
 }
 
 .night__land {
@@ -961,13 +947,10 @@ button {
 
 @keyframes sleigh-pass {
   0% {
-    transform: translate3d(-40vw, 8px, 0);
-  }
-  50% {
-    transform: translate3d(40vw, -6px, 0);
+    transform: translate3d(-108%, 18px, 0);
   }
   100% {
-    transform: translate3d(115vw, 10px, 0);
+    transform: translate3d(100vw, -14px, 0);
   }
 }
 
