@@ -1,10 +1,10 @@
-const FLAKES = Array.from({ length: 12 }, (_, i) => ({
+const FLAKES = Array.from({ length: 24 }, (_, i) => ({
   id: i,
-  left: `${(i * 37) % 100}%`,
-  delay: `${(i % 6) * 1.1}s`,
-  duration: `${11 + (i % 5) * 2}s`,
-  size: 3 + (i % 3),
-  opacity: 0.35 + (i % 4) * 0.12,
+  left: `${(i * 19 + (i % 4) * 11) % 100}%`,
+  delay: `${(i % 8) * 0.65}s`,
+  duration: `${10 + (i % 7) * 1.5}s`,
+  size: 2 + (i % 4),
+  opacity: 0.32 + (i % 5) * 0.1,
 }))
 
 export function Snow() {

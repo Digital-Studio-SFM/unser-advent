@@ -32,11 +32,6 @@ export function NightScene() {
           />
         ))}
       </div>
-      <div className="night__clouds">
-        <span className="night__cloud night__cloud--a" />
-        <span className="night__cloud night__cloud--b" />
-        <span className="night__cloud night__cloud--c" />
-      </div>
       <div className="night__glow" />
       <div className="night__moon">
         <span className="night__moon-halo" />

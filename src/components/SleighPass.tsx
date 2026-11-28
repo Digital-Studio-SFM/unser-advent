@@ -10,23 +10,79 @@ function greenKeyAlpha(r: number, g: number, b: number) {
   return 1
 }
 
+type Pass = {
+  baseY: number
+  amp: number
+  wave: number
+  duration: number
+  far: number
+  near: number
+}
+
+function planPass(): Pass {
+  return {
+    baseY: 28 + Math.random() * 84,
+    amp: 22 + Math.random() * 18,
+    wave: Math.random() * Math.PI * 2,
+    duration: 15000 + Math.random() * 4000,
+    far: 0.74 + Math.random() * 0.06,
+    near: 1.05 + Math.random() * 0.1,
+  }
+}
+
 export function SleighPass() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const sleighRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const video = videoRef.current
     const canvas = canvasRef.current
-    if (!video || !canvas) return
+    const sleigh = sleighRef.current
+    if (!video || !canvas || !sleigh) return
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) return
 
     let running = true
     let raf = 0
+    let mode: 'wait' | 'fly' = 'wait'
+    let since = performance.now()
+    let waitFor = 2200 + Math.random() * 1800
+    let pass = planPass()
 
-    const draw = () => {
+    const place = (now: number) => {
+      if (mode === 'wait') {
+        if (now - since < waitFor) {
+          sleigh.style.visibility = 'hidden'
+          return false
+        }
+        mode = 'fly'
+        since = now
+        pass = planPass()
+      }
+      const p = (now - since) / pass.duration
+      if (p >= 1) {
+        mode = 'wait'
+        since = now
+        waitFor = 15000 + Math.random() * 15000
+        sleigh.style.visibility = 'hidden'
+        return false
+      }
+      const width = sleigh.offsetWidth
+      const travel = window.innerWidth + width + 64
+      const x = -width - 32 + p * travel
+      const y = pass.baseY + Math.sin(p * Math.PI * 2 + pass.wave) * pass.amp
+      const depth = pass.far + (pass.near - pass.far) * Math.sin(p * Math.PI)
+      const tilt = Math.cos(p * Math.PI * 2 + pass.wave) * 2
+      sleigh.style.visibility = 'visible'
+      sleigh.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${depth}) rotate(${tilt}deg)`
+      return true
+    }
+
+    const draw = (now: number) => {
       if (!running) return
-      if (video.readyState >= 2 && video.videoWidth > 0) {
+      const flying = place(now)
+      if (flying && video.readyState >= 2 && video.videoWidth > 0) {
         const w = video.videoWidth
         const h = video.videoHeight
         if (canvas.width !== w || canvas.height !== h) {
@@ -68,7 +124,7 @@ export function SleighPass() {
 
   return (
     <div className="night__flight">
-      <div className="night__sleigh">
+      <div className="night__sleigh" ref={sleighRef}>
         <div className="night__sleigh-bob">
           <video
             ref={videoRef}
