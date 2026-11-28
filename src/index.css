@@ -535,13 +535,23 @@ button {
 .night__land {
   display: block;
   width: 100vw;
-  height: clamp(230px, 36vh, 400px);
+  height: clamp(210px, 34vh, 380px);
   margin-left: calc(50% - 50vw);
-  margin-top: -7.5rem;
-  margin-bottom: -3rem;
+  margin-top: -8rem;
+  margin-bottom: -2.5rem;
   position: relative;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+}
+
+.night__village-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  background: transparent;
 }
 
 .night__tree {
